@@ -1,0 +1,20 @@
+DISCHARGE SUMMARY (SYNTHETIC DEMO FIXTURE - NO REAL PHI)
+Patient: Alex Rivera (DOB: 1948-04-12)
+Facility: Valley General Hospital
+Discharge Date: 2026-11-10
+Attending: Dr. Maya Patel, MD
+
+DIAGNOSES ON DISCHARGE:
+- Community-acquired pneumonia, resolving
+- Essential hypertension, stable
+
+MEDICATIONS AT DISCHARGE:
+1. Amoxicillin-clavulanate 875-125 mg — Take one tablet by mouth twice daily for 5 more days.
+2. Lisinopril 10 mg — Continue taking one tablet by mouth once daily in the morning.
+
+FOLLOW-UP APPOINTMENTS:
+- Primary Care (Dr. Chen): 2026-11-17 at 10:30 AM — Bring this discharge sheet and updated medication list.
+- Chest X-ray repeat: Schedule within 6 weeks.
+
+WARNING SIGNS (CALL YOUR CARE TEAM IF):
+- Fever above 100.4 F returns, shortness of breath worsens, or chest pain develops.

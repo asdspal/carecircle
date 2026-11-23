@@ -1,0 +1,329 @@
+import { useState, type ChangeEvent } from 'react';
+import {
+  DOCUMENT_SUMMARY_JSON_SCHEMA,
+  validateExtractionJson,
+  type DocType,
+  type ReadingLevel
+} from '@carecircle/shared-schemas';
+import { buildDocumentSummaryPrompt } from '@carecircle/shared-prompts';
+import { generateOnDevice, probeAvailability } from '../services/aiService';
+import { executeConsentedCloudInference } from '../consent/cloudConsent';
+import { countWords, extractTextFromFile, getEnvelopeWordThreshold } from '../services/documentService';
+import { createRecord } from '../services/recordService';
+import { appendInferenceLog } from '../store/localStore';
+
+interface CaptureProps {
+  onNavigate: (path: string) => void;
+}
+
+export function Capture({ onNavigate }: CaptureProps) {
+  const [rawInput, setRawInput] = useState('');
+  const [confirmedText, setConfirmedText] = useState<string | null>(null);
+  const [docType, setDocType] = useState<DocType>('discharge');
+  const [readingLevel, setReadingLevel] = useState<ReadingLevel>('plain');
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [pendingCloudText, setPendingCloudText] = useState<string | null>(null);
+  const [pendingCloudReason, setPendingCloudReason] = useState<
+    'OVER_ENVELOPE' | 'ON_DEVICE_UNAVAILABLE' | 'USER_REQUESTED'
+  >('ON_DEVICE_UNAVAILABLE');
+
+  async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setErrorMsg(null);
+    setStatusMsg('Extracting text locally (no network upload)...');
+    const res = await extractTextFromFile(file);
+    if (!res.ok) {
+      setErrorMsg(res.error.message);
+      setStatusMsg(null);
+      return;
+    }
+    setRawInput(res.data.text);
+    setConfirmedText(null);
+    setStatusMsg(`Extracted ${res.data.wordCount} words locally via ${res.data.method}. Review and confirm before running AI.`);
+  }
+
+  function handleConfirmText() {
+    const trimmed = rawInput.trim();
+    if (!trimmed) {
+      setErrorMsg('Paste or import document text first.');
+      return;
+    }
+    setErrorMsg(null);
+    setConfirmedText(trimmed);
+    setStatusMsg(`Text confirmed (${countWords(trimmed)} words). Ready for on-device inference.`);
+  }
+
+  async function saveStructuredRecord(
+    rawJson: string,
+    source: 'ON_DEVICE' | 'IN_CLOUD' | 'MANUAL',
+    modelId: string,
+    consentLogId: string | null,
+    sourceText: string
+  ) {
+    const validated = validateExtractionJson(rawJson);
+    const title = validated.ok
+      ? validated.data.title
+      : `${docType.replace('_', ' ')} (${new Date().toLocaleDateString()})`;
+    const summary = validated.ok
+      ? validated.data.summary
+      : rawJson.slice(0, 1200);
+
+    const recRes = await createRecord({
+      circleId: null,
+      docType: validated.ok ? validated.data.docType : docType,
+      title,
+      rawText: sourceText,
+      summary,
+      readingLevel,
+      medications: validated.ok ? validated.data.medications : [],
+      appointments: validated.ok ? validated.data.appointments : [],
+      obligations: validated.ok ? validated.data.obligations : [],
+      questionsToAsk: validated.ok ? validated.data.questionsToAsk : [],
+      warningSigns: validated.ok ? validated.data.warningSigns : [],
+      inferenceSource: source,
+      cloudConsentLogId: consentLogId,
+      syncState: 'local'
+    });
+
+    if (!recRes.ok) {
+      setErrorMsg(recRes.error.message);
+      return;
+    }
+
+    await appendInferenceLog({
+      id: crypto.randomUUID(),
+      recordId: recRes.data.id,
+      mode: source === 'ON_DEVICE' ? 'ONLY_ON_DEVICE' : source === 'IN_CLOUD' ? 'ONLY_IN_CLOUD' : 'MANUAL',
+      inferenceSource: source,
+      modelId,
+      consentConfirmedAt: consentLogId ? new Date().toISOString() : null,
+      consentTextSent: consentLogId ? sourceText : null,
+      durationMs: 0,
+      createdAt: new Date().toISOString()
+    });
+
+    onNavigate(`/doc/${recRes.data.id}`);
+  }
+
+  async function handleRunOnDevice() {
+    if (!confirmedText) {
+      setErrorMsg('Please confirm the extracted text first (no inference runs before confirmation).');
+      return;
+    }
+    setErrorMsg(null);
+    const words = countWords(confirmedText);
+    const threshold = getEnvelopeWordThreshold();
+    if (words > threshold) {
+      setPendingCloudReason('OVER_ENVELOPE');
+      setPendingCloudText(confirmedText);
+      return;
+    }
+
+    setBusy(true);
+    setStatusMsg('Running ONLY_ON_DEVICE inference...');
+    const avail = await probeAvailability();
+    if (avail === 'unavailable') {
+      setBusy(false);
+      setStatusMsg(null);
+      setPendingCloudReason('ON_DEVICE_UNAVAILABLE');
+      setPendingCloudText(confirmedText);
+      return;
+    }
+
+    const prompt = buildDocumentSummaryPrompt(confirmedText, readingLevel);
+    const res = await generateOnDevice(prompt, DOCUMENT_SUMMARY_JSON_SCHEMA);
+    setBusy(false);
+
+    if (!res.ok) {
+      setErrorMsg(res.error.message);
+      setStatusMsg(null);
+      setPendingCloudReason('ON_DEVICE_UNAVAILABLE');
+      setPendingCloudText(confirmedText);
+      return;
+    }
+
+    await saveStructuredRecord(res.data.text, 'ON_DEVICE', res.data.modelId, null, confirmedText);
+  }
+
+  async function handleConfirmCloud() {
+    if (!pendingCloudText) return;
+    const textToSend = pendingCloudText;
+    setPendingCloudText(null);
+    setBusy(true);
+    setStatusMsg('Running consented ONLY_IN_CLOUD inference...');
+
+    const prompt = buildDocumentSummaryPrompt(textToSend, readingLevel);
+    const res = await executeConsentedCloudInference(
+      {
+        recordId: 'pending-capture',
+        reason: pendingCloudReason,
+        textToSend,
+        modelId: import.meta.env.VITE_CLOUD_MODEL_ID || 'gemini-4-hydrogen'
+      },
+      true,
+      prompt,
+      DOCUMENT_SUMMARY_JSON_SCHEMA
+    );
+    setBusy(false);
+
+    if (!res.ok) {
+      setErrorMsg(`${res.error.code}: ${res.error.message}`);
+      setStatusMsg(null);
+      return;
+    }
+
+    await saveStructuredRecord(
+      res.data.text,
+      'IN_CLOUD',
+      res.data.modelId,
+      res.data.consentLogId,
+      textToSend
+    );
+  }
+
+  async function handleSaveManual() {
+    const text = (confirmedText ?? rawInput).trim();
+    if (!text) {
+      setErrorMsg('Enter text first.');
+      return;
+    }
+    await saveStructuredRecord(
+      JSON.stringify({
+        title: `${docType.replace('_', ' ')} (Manual Entry)`,
+        docType,
+        summary: text.slice(0, 800),
+        medications: [],
+        appointments: [],
+        obligations: [],
+        questionsToAsk: [],
+        warningSigns: []
+      }),
+      'MANUAL',
+      'manual-entry',
+      null,
+      text
+    );
+  }
+
+  return (
+    <section className="card" aria-labelledby="capture-heading">
+      <h1 id="capture-heading">Capture Care Document</h1>
+      <p>
+        Documents are extracted locally first. On-device AI runs privately with zero network
+        requests; cloud AI only runs if you explicitly confirm each prompt (OD-1).
+      </p>
+
+      <div className="grid-2">
+        <label>
+          Document Type
+          <select value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
+            <option value="discharge">Discharge Summary</option>
+            <option value="medication_list">Medication List</option>
+            <option value="visit_notes">Visit Notes</option>
+            <option value="eob">Explanation of Benefits (EOB)</option>
+            <option value="bill">Medical Bill</option>
+          </select>
+        </label>
+
+        <label>
+          Reading Level
+          <select value={readingLevel} onChange={(e) => setReadingLevel(e.target.value as ReadingLevel)}>
+            <option value="child">Simple (Grade &lt;= 6)</option>
+            <option value="plain">Plain (Grade 7-9)</option>
+            <option value="detailed">Detailed (Grade 10+)</option>
+          </select>
+        </label>
+      </div>
+
+      <p>
+        <label>
+          Import photo, PDF, or text file (processed locally):
+          <input type="file" accept="image/*,application/pdf,.txt" onChange={handleFileChange} />
+        </label>
+      </p>
+
+      <p>
+        <label>
+          Document Text (synthetic demo data only — no real PHI):
+          <textarea
+            rows={8}
+            value={rawInput}
+            onChange={(e) => {
+              setRawInput(e.target.value);
+              setConfirmedText(null);
+            }}
+            placeholder="Paste a discharge summary, medication list, EOB, or medical bill..."
+          />
+        </label>
+      </p>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <button type="button" onClick={handleConfirmText} disabled={busy}>
+          1. Confirm Extracted Text
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={handleRunOnDevice}
+          disabled={busy || !confirmedText}
+        >
+          2. Summarize On-Device (Private)
+        </button>
+        <button type="button" onClick={handleSaveManual} disabled={busy || !rawInput.trim()}>
+          Save Manually (No AI)
+        </button>
+      </div>
+
+      {statusMsg && (
+        <p role="status" aria-live="polite" className="banner-warn">
+          {statusMsg}
+        </p>
+      )}
+      {errorMsg && (
+        <p role="alert" className="banner-error">
+          {errorMsg}
+        </p>
+      )}
+
+      {pendingCloudText && (
+        <dialog open className="consent-modal" aria-labelledby="cloud-consent-title">
+          <h2 id="cloud-consent-title">Explicit Cloud Consent Required (OD-1)</h2>
+          <p>
+            Reason: <strong>{pendingCloudReason}</strong>. On-device AI did not complete this
+            request. Nothing has been sent yet.
+          </p>
+          <p>Exact text that will be sent to cloud Gemini if you confirm:</p>
+          <pre
+            style={{
+              maxHeight: '160px',
+              overflow: 'auto',
+              background: '#f1f5f9',
+              padding: '0.75rem',
+              borderRadius: '0.5rem',
+              whiteSpace: 'pre-wrap'
+            }}
+          >
+            {pendingCloudText}
+          </pre>
+          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+            <button type="button" className="primary" onClick={handleConfirmCloud}>
+              Send This Text to Cloud AI
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingCloudText(null);
+                setStatusMsg('Cloud upload cancelled. Document stayed on your device.');
+              }}
+            >
+              Cancel (Keep Local)
+            </button>
+          </div>
+        </dialog>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,165 @@
+:root {
+  --bg-base: #f8fafc;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --brand: #1d4ed8;
+  --brand-fg: #ffffff;
+  --accent: #0f766e;
+  --accent-bg: #ccfbf1;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --warning: #92400e;
+  --warning-bg: #fef3c7;
+  --ondevice-fg: #14532d;
+  --ondevice-bg: #dcfce7;
+  --incloud-fg: #1e3a8a;
+  --incloud-bg: #dbeafe;
+  --border: #cbd5e1;
+  --focus-ring: #2563eb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  position: static;
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  background: var(--brand);
+  color: var(--brand-fg);
+}
+
+header {
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+nav a, nav button {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+nav a[aria-current="page"] {
+  background: var(--brand);
+  color: var(--brand-fg);
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.badge-ondevice { background: var(--ondevice-bg); color: var(--ondevice-fg); }
+.badge-incloud { background: var(--incloud-bg); color: var(--incloud-fg); }
+.badge-manual { background: var(--warning-bg); color: var(--warning); }
+
+button, input[type="submit"] {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--brand);
+  color: var(--brand-fg);
+  border-color: var(--brand);
+}
+
+button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+textarea, input, select {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.banner-warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.banner-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+dialog.consent-modal {
+  max-width: 640px;
+  width: calc(100% - 2rem);
+  border-radius: 0.75rem;
+  border: 2px solid var(--brand);
+  padding: 1.5rem;
+}

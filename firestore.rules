@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isNonAnonymous() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isCircleMember(circleId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid));
+    }
+
+    function isCircleOwner(circleId) {
+      return isNonAnonymous() &&
+        get(/databases/$(database)/documents/circles/$(circleId)).data.ownerUid == request.auth.uid;
+    }
+
+    match /circles/{circleId} {
+      // Narrowly scoped public read-only demo circle (D-020)
+      allow get: if circleId == '00000000-0000-4000-8000-000000000001' || isCircleMember(circleId);
+      allow create: if isNonAnonymous() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isCircleOwner(circleId);
+
+      match /members/{uid} {
+        allow read: if isCircleMember(circleId);
+        // Owner creates initial owner membership, OR invited user creates their own member doc matching verified email
+        allow create: if isNonAnonymous() && (
+          (uid == request.auth.uid && isCircleOwner(circleId)) ||
+          (uid == request.auth.uid &&
+            request.resource.data.role in ['contributor', 'viewer'] &&
+            request.auth.token.email_verified == true &&
+            exists(/databases/$(database)/documents/circles/$(circleId)/invites/$(request.resource.data.inviteId)) &&
+            get(/databases/$(database)/documents/circles/$(circleId)/invites/$(request.resource.data.inviteId)).data.status == 'pending' &&
+            get(/databases/$(database)/documents/circles/$(circleId)/invites/$(request.resource.data.inviteId)).data.invitedEmail == request.auth.token.email.lower() &&
+            get(/databases/$(database)/documents/circles/$(circleId)/invites/$(request.resource.data.inviteId)).data.role == request.resource.data.role)
+        );
+        allow update, delete: if isCircleOwner(circleId);
+      }
+
+      match /invites/{inviteId} {
+        allow read: if isCircleOwner(circleId) ||
+          (isNonAnonymous() && resource.data.invitedEmail == request.auth.token.email.lower());
+        allow create: if isCircleOwner(circleId) &&
+          request.resource.data.status == 'pending' &&
+          request.resource.data.role in ['contributor', 'viewer'];
+        allow update: if isNonAnonymous() &&
+          resource.data.status == 'pending' &&
+          resource.data.invitedEmail == request.auth.token.email.lower() &&
+          request.resource.data.status == 'accepted' &&
+          request.resource.data.acceptedBy == request.auth.uid;
+        allow delete: if isCircleOwner(circleId);
+      }
+
+      match /records/{recordId} {
+        allow read: if circleId == '00000000-0000-4000-8000-000000000001' || isCircleMember(circleId);
+        allow create, update: if isNonAnonymous() && isCircleMember(circleId) &&
+          get(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid)).data.role in ['owner', 'contributor'];
+        allow delete: if isCircleOwner(circleId);
+      }
+    }
+  }
+}
