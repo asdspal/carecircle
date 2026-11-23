@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T14:56:00Z",
+  "title": "Design System: CareCircle",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pine Verification Green",
+        "canonical": "#0b6e4f",
+        "tonalRamp": ["#042419", "#063b2a", "#08543c", "#0b6e4f", "#1b8e69", "#4cc294", "#9be2c4", "#dff3ea"]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Clinical Navy",
+        "canonical": "#1c5d8c",
+        "tonalRamp": ["#091f30", "#0e324d", "#14476b", "#1c5d8c", "#3478aa", "#5ea0d0", "#9ec8e8", "#e3eef6"]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#101820", "#182430", "#46586a", "#6e7c8a", "#9aa8b6", "#c3d0da", "#e9eff4", "#ffffff"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Deep Slate Ink",
+        "canonical": "#14202b",
+        "tonalRamp": ["#0b1218", "#14202b", "#243342", "#46586a", "#5b6b7b", "#8a99a8", "#c3d0da", "#f2f6f9"]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page-level H1 titles inside .page-header." },
+      "title": { "displayName": "Title", "purpose": "Panel headers and section headings." },
+      "body": { "displayName": "Body", "purpose": "Summaries and instructions constrained to 65-68ch." },
+      "label": { "displayName": "Label", "purpose": "Provenance badges, table headers, and nav section labels." }
+    },
+    "shadows": [
+      { "name": "panel-resting", "value": "0 1px 2px rgba(20, 32, 43, 0.05)", "purpose": "Subtle grounding on .panel containers." },
+      { "name": "modal-overlay", "value": "0 4px 12px rgba(20, 32, 43, 0.08)", "purpose": "Elevation for the OD-1 cloud consent dialog." }
+    ],
+    "motion": [
+      { "name": "control-transition", "value": "150ms ease-out", "purpose": "Button and nav hover background/color transitions; collapses to 0.001ms under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary caregiver action (Capture Document, Confirm Cloud Consent).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M12 18v-6\"/><path d=\"M9 15h6\"/></svg><span>Capture Document</span></button>",
+      "css": ".ds-btn-primary { min-height: 44px; padding: 0.55rem 1rem; border-radius: 0.5rem; border: 1px solid var(--accent-600, #0b6e4f); background: var(--accent-600, #0b6e4f); color: #ffffff; font: 600 0.9375rem/1.2 system-ui, sans-serif; display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-primary:hover { background: var(--accent-700, #08543c); border-color: var(--accent-700, #08543c); } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus-ring, #0b4fce); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary workflow trigger (Inspect Mismatch & Script, Create Circle).",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Inspect Mismatch &amp; Script</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0.55rem 1rem; border-radius: 0.5rem; border: 1px solid var(--brand-600, #1c5d8c); background: var(--brand-600, #1c5d8c); color: #ffffff; font: 600 0.9375rem/1.2 system-ui, sans-serif; display: inline-flex; align-items: center; cursor: pointer; } .ds-btn-secondary:hover { background: var(--brand-700, #14476b); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus-ring, #0b4fce); outline-offset: 2px; }"
+    },
+    {
+      "name": "On-Device Provenance Badge",
+      "kind": "chip",
+      "refersTo": "badge-ondevice",
+      "description": "Indicates inference ran locally on-device with zero network egress.",
+      "html": "<span class=\"ds-badge-ondevice\">source: on-device</span>",
+      "css": ".ds-badge-ondevice { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--badge-ondevice-bg, #dff3ea); color: var(--badge-ondevice-fg, #08543c); font: 600 0.78125rem/1.2 system-ui, sans-serif; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "44px accessible form input for search, circle names, and invite emails.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Search medications, providers, or bills...\" />",
+      "css": ".ds-input { width: 100%; min-height: 44px; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong, #6e7c8a); border-radius: 0.5rem; background: var(--bg-base, #ffffff); color: var(--text-primary, #14202b); font: 400 0.9375rem/1.4 system-ui, sans-serif; } .ds-input:focus-visible { outline: 3px solid var(--focus-ring, #0b4fce); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rail Navigation Item",
+      "kind": "nav",
+      "description": "Left-rail navigation link with active state tint.",
+      "html": "<a class=\"ds-rail-link\" href=\"#\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/></svg><span>Overview</span></a>",
+      "css": ".ds-rail-link { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 0.5rem; text-decoration: none; font: 600 0.9375rem/1.2 system-ui, sans-serif; background: var(--brand-100, #e3eef6); color: var(--brand-700, #14476b); } .ds-rail-link:focus-visible { outline: 3px solid var(--focus-ring, #0b4fce); outline-offset: 2px; }"
+    },
+    {
+      "name": "Clinical Ledger Panel",
+      "kind": "card",
+      "refersTo": "panel-ledger",
+      "description": "Ruled container for care records, medications, and reconciliation tables.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-panel-header\">Captured Documents (2)</div><div class=\"ds-panel-row\">Valley General Hospital — Discharge Summary</div></div>",
+      "css": ".ds-panel { background: var(--bg-base, #ffffff); border: 1px solid var(--border-subtle, #dbe4ec); border-radius: 0.625rem; color: var(--text-primary, #14202b); font-family: system-ui, sans-serif; } .ds-panel-header { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border-subtle, #dbe4ec); font-weight: 600; } .ds-panel-row { padding: 1rem 1.25rem; font-size: 0.9375rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Clinical Ledger & Family Brief",
+    "overview": "CareCircle is designed as a calm, high-legibility clinical ledger built for stressed family caregivers and technical judges evaluating hybrid on-device/cloud AI. Every surface prioritizes scannability, factual precision, and explicit privacy boundaries over decorative chrome.\n\nThe aesthetic rejects generic SaaS card grids, gradient banners, and conversational chatbot bubbles in favor of ruled lists, tabular financial tables, and restrained neutral paper surfaces. Both a crisp daylight mode (\"Light Paper\") and a low-glare hospital-room mode (\"Dark Room\") are supported through semantic CSS custom properties.",
+    "keyCharacteristics": [
+      "Restrained clinical paper & slate grounds paired with a single pine-green primary action voice and clinical navy secondary accents.",
+      "Persistent 248px left navigation rail on desktop that collapses cleanly on viewports <= 900px.",
+      "Strict 44px minimum interactive target height and WCAG 2.2 Level AA contrast across both themes.",
+      "Tabular numerals (tabular-nums) on all dollar amounts, due dates, and failure counters."
+    ],
+    "rules": [
+      { "name": "The Meaning-First Color Rule", "body": "Crimson (#a8231a) and Amber (#7a4a00) are reserved strictly for billing discrepancies, verbatim warning signs, and medical-scope disclaimers—never for branding or decoration.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Every dollar amount, date, and count in ledgers and reconciliation tables uses font-variant-numeric: tabular-nums so columns align vertically for instant auditing.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Ledgers and tables remain flat with 1px horizontal rules (#dbe4ec); shadows never stack inside nested containers.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do preserve 44px minimum height on every button, input, and navigation link for one-handed caregiver use.",
+      "Do keep font-variant-numeric: tabular-nums on all monetary values, due dates, and diagnostic counters.",
+      "Do label every AI-generated record with its exact provenance pill (source: on-device, source: in-cloud, or source: manual)."
+    ],
+    "donts": [
+      "Don't nest bordered cards inside other bordered cards; use .ledger-row horizontal dividers or .data-table rows inside a single .panel.",
+      "Don't use crimson or amber outside genuine mismatches, warning signs, or safety disclaimers.",
+      "Don't replace stroke SVG icons with emoji or unicode glyphs."
+    ]
+  }
+}
