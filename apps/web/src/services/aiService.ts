@@ -163,7 +163,7 @@ export async function generateInCloud(
     );
   }
 
-  const cloudModel = import.meta.env.VITE_CLOUD_MODEL_ID || 'gemini-4-hydrogen';
+  const cloudModel = import.meta.env.VITE_CLOUD_MODEL_ID || 'gemini-3.5-flash-lite';
 
   try {
     initAppCheck();

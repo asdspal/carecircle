@@ -161,7 +161,7 @@ export function Capture({ onNavigate }: CaptureProps) {
         recordId: 'pending-capture',
         reason: pendingCloudReason,
         textToSend,
-        modelId: import.meta.env.VITE_CLOUD_MODEL_ID || 'gemini-4-hydrogen'
+        modelId: import.meta.env.VITE_CLOUD_MODEL_ID || 'gemini-3.5-flash-lite'
       },
       true,
       prompt,
