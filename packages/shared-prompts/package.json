@@ -1,0 +1,15 @@
+{
+  "name": "@carecircle/shared-prompts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "echo 'ok'"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

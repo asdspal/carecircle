@@ -1,0 +1,20 @@
+{
+  "name": "carecircle-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build",
+    "test:rules": "echo 'Firestore rules emulator suite (M4.5)'",
+    "eval": "python3 tools/scorer/scorer.py --corpus packages/shared/eval --gate 0.90"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "eslint": "9.39.4",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.58.0"
+  }
+}
