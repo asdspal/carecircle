@@ -8,3 +8,7 @@ test-results/
 __pycache__/
 *.pyc
 .DS_Store
+apps/android/local.properties
+apps/android/app/google-services.json
+apps/android/.gradle/
+apps/android/app/build/
