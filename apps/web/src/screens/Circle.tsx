@@ -96,75 +96,101 @@ export function Circle() {
   }
 
   return (
-    <section className="card">
-      <h1>Family Care Circle &amp; Sync</h1>
-      <p>
-        Records remain strictly local until you sign in and explicitly toggle Circle Sync Consent
-        for derived records.
-      </p>
-
-      {!session ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <button type="button" className="primary" onClick={handleGoogleSignIn}>
-            Sign In with Google
-          </button>
-          <button type="button" onClick={handleDemoViewer}>
-            Enter Anonymous Demo Viewer
-          </button>
-        </div>
-      ) : (
+    <section>
+      <div className="page-header">
         <div>
-          <p>
-            <strong>Session:</strong> {session.mode} ({session.email ?? session.uid})
+          <h1>Family Care Circle &amp; Sync</h1>
+          <p className="page-lead">
+            Records stay strictly on this device until you sign in, create or join a circle, and
+            explicitly toggle Circle Sync Consent for derived fields.
           </p>
-          <button type="button" onClick={handleSignOutPurge}>
-            Sign Out &amp; Purge Local Cache
-          </button>
         </div>
-      )}
+        {!session ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+            <button type="button" className="primary" onClick={handleGoogleSignIn}>
+              Sign In with Google
+            </button>
+            <button type="button" onClick={handleDemoViewer}>
+              Anonymous Demo Viewer
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span className="badge badge-ondevice">
+              {session.mode} ({session.email ?? session.uid})
+            </span>
+            <button type="button" onClick={handleSignOutPurge}>
+              Sign Out &amp; Purge Local Cache
+            </button>
+          </div>
+        )}
+      </div>
 
-      <hr style={{ margin: '1.25rem 0' }} />
-
-      <div className="grid-2">
-        <div className="card">
-          <h2>Create Circle</h2>
-          <label>
-            Circle Name
-            <input value={circleName} onChange={(e) => setCircleName(e.target.value)} />
-          </label>
-          <button type="button" onClick={handleCreateCircle} style={{ marginTop: '0.5rem' }}>
-            Create Circle
-          </button>
+      <div className="split-even">
+        <div className="panel">
+          <div className="panel-header">
+            <h2>1. Create Circle</h2>
+          </div>
+          <div className="panel-body">
+            <div className="field-group">
+              <label className="field-label" htmlFor="circle-name-input">
+                Circle Name
+              </label>
+              <input
+                id="circle-name-input"
+                type="text"
+                value={circleName}
+                onChange={(e) => setCircleName(e.target.value)}
+              />
+            </div>
+            <button type="button" className="secondary" onClick={handleCreateCircle}>
+              Create Circle
+            </button>
+          </div>
         </div>
 
-        <div className="card">
-          <h2>Invite Relative</h2>
-          <label>
-            Circle ID
-            <input value={circleId} onChange={(e) => setCircleId(e.target.value)} />
-          </label>
-          <label>
-            Invitee Email
-            <input
-              type="email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="sibling@example.com"
-            />
-          </label>
-          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-            <button type="button" onClick={handleInvite}>
-              Send Pending Invite
-            </button>
-            <button type="button" onClick={handleToggleSyncConsent} disabled={!circleId}>
-              {syncConsented ? 'Revoke Sync Consent' : 'Grant Circle Sync Consent'}
-            </button>
+        <div className="panel">
+          <div className="panel-header">
+            <h2>2. Invite &amp; Sync Consent</h2>
+          </div>
+          <div className="panel-body">
+            <div className="field-group">
+              <label className="field-label" htmlFor="circle-id-input">
+                Circle ID
+              </label>
+              <input
+                id="circle-id-input"
+                type="text"
+                value={circleId}
+                onChange={(e) => setCircleId(e.target.value)}
+              />
+            </div>
+            <div className="field-group">
+              <label className="field-label" htmlFor="invite-email-input">
+                Invitee Email
+              </label>
+              <input
+                id="invite-email-input"
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="sibling@example.com"
+              />
+            </div>
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <button type="button" onClick={handleInvite}>
+                Send Pending Invite
+              </button>
+              <button type="button" onClick={handleToggleSyncConsent} disabled={!circleId}>
+                {syncConsented ? 'Revoke Sync Consent' : 'Grant Circle Sync Consent'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {msg && <p className="banner-warn">{msg}</p>}
-      {errMsg && <p className="banner-error">{errMsg}</p>}
+      {msg && <p className="notice notice-info">{msg}</p>}
+      {errMsg && <p className="notice notice-error">{errMsg}</p>}
     </section>
   );
 }

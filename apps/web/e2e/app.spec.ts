@@ -15,7 +15,7 @@ test('boots credential-free with zero network requests to Firestore/Auth and pas
   });
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /CareCircle/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Care Records/i })).toBeVisible();
   await expect(page.getByText('source: on-device').first()).toBeVisible();
   expect(backendRequests).toHaveLength(0);
 

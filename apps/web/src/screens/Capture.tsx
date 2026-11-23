@@ -42,7 +42,9 @@ export function Capture({ onNavigate }: CaptureProps) {
     }
     setRawInput(res.data.text);
     setConfirmedText(null);
-    setStatusMsg(`Extracted ${res.data.wordCount} words locally via ${res.data.method}. Review and confirm before running AI.`);
+    setStatusMsg(
+      `Extracted ${res.data.wordCount} words locally via ${res.data.method}. Review and confirm before running AI.`
+    );
   }
 
   function handleConfirmText() {
@@ -67,9 +69,7 @@ export function Capture({ onNavigate }: CaptureProps) {
     const title = validated.ok
       ? validated.data.title
       : `${docType.replace('_', ' ')} (${new Date().toLocaleDateString()})`;
-    const summary = validated.ok
-      ? validated.data.summary
-      : rawJson.slice(0, 1200);
+    const summary = validated.ok ? validated.data.summary : rawJson.slice(0, 1200);
 
     const recRes = await createRecord({
       circleId: null,
@@ -209,106 +209,151 @@ export function Capture({ onNavigate }: CaptureProps) {
   }
 
   return (
-    <section className="card" aria-labelledby="capture-heading">
-      <h1 id="capture-heading">Capture Care Document</h1>
-      <p>
-        Documents are extracted locally first. On-device AI runs privately with zero network
-        requests; cloud AI only runs if you explicitly confirm each prompt (OD-1).
-      </p>
-
-      <div className="grid-2">
-        <label>
-          Document Type
-          <select value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
-            <option value="discharge">Discharge Summary</option>
-            <option value="medication_list">Medication List</option>
-            <option value="visit_notes">Visit Notes</option>
-            <option value="eob">Explanation of Benefits (EOB)</option>
-            <option value="bill">Medical Bill</option>
-          </select>
-        </label>
-
-        <label>
-          Reading Level
-          <select value={readingLevel} onChange={(e) => setReadingLevel(e.target.value as ReadingLevel)}>
-            <option value="child">Simple (Grade &lt;= 6)</option>
-            <option value="plain">Plain (Grade 7-9)</option>
-            <option value="detailed">Detailed (Grade 10+)</option>
-          </select>
-        </label>
+    <section aria-labelledby="capture-heading">
+      <div className="page-header">
+        <div>
+          <h1 id="capture-heading">Capture Care Document</h1>
+          <p className="page-lead">
+            Text is extracted locally on your device first. No AI runs until you confirm the text,
+            and nothing leaves your device without an explicit per-action confirmation.
+          </p>
+        </div>
       </div>
 
-      <p>
-        <label>
-          Import photo, PDF, or text file (processed locally):
-          <input type="file" accept="image/*,application/pdf,.txt" onChange={handleFileChange} />
-        </label>
-      </p>
+      <div className="split-workspace">
+        <div className="panel">
+          <div className="panel-body">
+            <div className="split-even">
+              <div className="field-group">
+                <label className="field-label" htmlFor="doc-type-select">
+                  Document Type
+                </label>
+                <select
+                  id="doc-type-select"
+                  value={docType}
+                  onChange={(e) => setDocType(e.target.value as DocType)}
+                >
+                  <option value="discharge">Discharge Summary</option>
+                  <option value="medication_list">Medication List</option>
+                  <option value="visit_notes">Visit Notes</option>
+                  <option value="eob">Explanation of Benefits (EOB)</option>
+                  <option value="bill">Medical Bill</option>
+                </select>
+              </div>
 
-      <p>
-        <label>
-          Document Text (synthetic demo data only — no real PHI):
-          <textarea
-            rows={8}
-            value={rawInput}
-            onChange={(e) => {
-              setRawInput(e.target.value);
-              setConfirmedText(null);
-            }}
-            placeholder="Paste a discharge summary, medication list, EOB, or medical bill..."
-          />
-        </label>
-      </p>
+              <div className="field-group">
+                <label className="field-label" htmlFor="reading-level-select">
+                  Summary Reading Level
+                </label>
+                <select
+                  id="reading-level-select"
+                  value={readingLevel}
+                  onChange={(e) => setReadingLevel(e.target.value as ReadingLevel)}
+                >
+                  <option value="child">Simple (Grade &lt;= 6)</option>
+                  <option value="plain">Plain (Grade 7-9)</option>
+                  <option value="detailed">Detailed (Grade 10+)</option>
+                </select>
+              </div>
+            </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <button type="button" onClick={handleConfirmText} disabled={busy}>
-          1. Confirm Extracted Text
-        </button>
-        <button
-          type="button"
-          className="primary"
-          onClick={handleRunOnDevice}
-          disabled={busy || !confirmedText}
-        >
-          2. Summarize On-Device (Private)
-        </button>
-        <button type="button" onClick={handleSaveManual} disabled={busy || !rawInput.trim()}>
-          Save Manually (No AI)
-        </button>
+            <div className="field-group">
+              <span className="field-label">Import photo, PDF, or text file (processed locally)</span>
+              <div className="dropzone">
+                <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  PDF text-layer extraction + WASM OCR run in-browser with zero upload.
+                </span>
+                <input
+                  aria-label="Import photo, PDF, or text file"
+                  type="file"
+                  accept="image/*,application/pdf,.txt"
+                  onChange={handleFileChange}
+                />
+              </div>
+            </div>
+
+            <div className="field-group">
+              <label className="field-label" htmlFor="doc-text-area">
+                Document Text (synthetic demo data only — no real PHI)
+              </label>
+              <textarea
+                id="doc-text-area"
+                rows={9}
+                value={rawInput}
+                onChange={(e) => {
+                  setRawInput(e.target.value);
+                  setConfirmedText(null);
+                }}
+                placeholder="Paste a discharge summary, medication list, EOB, or medical bill..."
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+              <button type="button" onClick={handleConfirmText} disabled={busy}>
+                1. Confirm Extracted Text
+              </button>
+              <button
+                type="button"
+                className="primary"
+                onClick={handleRunOnDevice}
+                disabled={busy || !confirmedText}
+              >
+                2. Summarize On-Device (Private)
+              </button>
+              <button type="button" onClick={handleSaveManual} disabled={busy || !rawInput.trim()}>
+                Save Manually (No AI)
+              </button>
+            </div>
+
+            {statusMsg && (
+              <p role="status" aria-live="polite" className="notice notice-info">
+                {statusMsg}
+              </p>
+            )}
+            {errorMsg && (
+              <p role="alert" className="notice notice-error">
+                {errorMsg}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <aside className="panel-tinted">
+          <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.0625rem' }}>Privacy Pipeline</h2>
+          <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.65rem', fontSize: '0.9375rem', color: 'var(--text-secondary)' }}>
+            <li>
+              <strong>Local Extraction:</strong> Photos and PDFs are read directly in your browser.
+              Raw images never leave this device.
+            </li>
+            <li>
+              <strong>Human Confirmation:</strong> You review and confirm the extracted text before
+              any model sees it.
+            </li>
+            <li>
+              <strong>On-Device Default (`ONLY_ON_DEVICE`):</strong> Summaries run locally with zero
+              network requests. Cloud Gemini is used only if you confirm a per-action prompt.
+            </li>
+          </ol>
+        </aside>
       </div>
-
-      {statusMsg && (
-        <p role="status" aria-live="polite" className="banner-warn">
-          {statusMsg}
-        </p>
-      )}
-      {errorMsg && (
-        <p role="alert" className="banner-error">
-          {errorMsg}
-        </p>
-      )}
 
       {pendingCloudText && (
         <dialog open className="consent-modal" aria-labelledby="cloud-consent-title">
-          <h2 id="cloud-consent-title">Explicit Cloud Consent Required (OD-1)</h2>
+          <h2 id="cloud-consent-title" style={{ marginTop: 0 }}>
+            Explicit Cloud Consent Required (OD-1)
+          </h2>
           <p>
             Reason: <strong>{pendingCloudReason}</strong>. On-device AI did not complete this
             request. Nothing has been sent yet.
           </p>
-          <p>Exact text that will be sent to cloud Gemini if you confirm:</p>
-          <pre
-            style={{
-              maxHeight: '160px',
-              overflow: 'auto',
-              background: '#f1f5f9',
-              padding: '0.75rem',
-              borderRadius: '0.5rem',
-              whiteSpace: 'pre-wrap'
-            }}
-          >
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+            Exact text ({pendingCloudText.length} characters) that will be sent to cloud Gemini if
+            you confirm:
+          </p>
+          <pre className="script-box" style={{ maxHeight: '180px', overflow: 'auto' }}>
             {pendingCloudText}
           </pre>
-          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1.1rem', flexWrap: 'wrap' }}>
             <button type="button" className="primary" onClick={handleConfirmCloud}>
               Send This Text to Cloud AI
             </button>

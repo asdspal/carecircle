@@ -24,23 +24,46 @@ export function Meds() {
   );
 
   return (
-    <section className="card">
-      <h1>Medication List (Source-Factual Only)</h1>
-      <p className="banner-warn">
-        Displays medications exactly as written on captured documents. CareCircle never calculates,
-        adjusts, or recommends dosages.
-      </p>
-      {meds.length === 0 ? (
-        <p>No medications recorded yet.</p>
-      ) : (
-        <ul>
-          {meds.map((m, idx) => (
-            <li key={idx}>
-              <strong>{m.name}</strong> — {m.asWrittenSchedule} <em>({m.sourceTitle})</em>
-            </li>
-          ))}
-        </ul>
-      )}
+    <section>
+      <div className="page-header">
+        <div>
+          <h1>Medication List</h1>
+          <p className="page-lead">
+            Displays medications verbatim from your captured documents. CareCircle never
+            calculates, adjusts, or recommends dosages.
+          </p>
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-header">
+          <h2>Recorded Medications ({meds.length})</h2>
+        </div>
+        {meds.length === 0 ? (
+          <div className="panel-body">No medications recorded yet.</div>
+        ) : (
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Medication</th>
+                <th>Schedule as Written</th>
+                <th>Source Document</th>
+              </tr>
+            </thead>
+            <tbody>
+              {meds.map((m, idx) => (
+                <tr key={idx}>
+                  <td>
+                    <strong>{m.name}</strong>
+                  </td>
+                  <td>{m.asWrittenSchedule}</td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{m.sourceTitle}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </section>
   );
 }
