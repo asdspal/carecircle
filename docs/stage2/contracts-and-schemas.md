@@ -4,30 +4,47 @@
 
 ---
 
-## 1. `cycle_manifest.json` (Monthly MRF & Policy Index Manifest)
+## 1. Two-Level Manifest (`cycle_manifest.json` + `zip3-{NNN}/manifest.json`)
 
-Published once per monthly CMS cycle at `/mrf/{YYYY-MM}/cycle_manifest.json`.
+### 1.1 Top-Level `cycle_manifest.json` (`/mrf/{YYYY-MM}/cycle_manifest.json`, ~5 KB)
 
 ```json
 {
   "cycleId": "2026-11",
   "publishedAt": "2026-11-01T00:00:00Z",
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
+  "signingKeyId": "carecircle-mrf-2026",
+  "ed25519Signature": "<base64-ed25519-over-canonical-json>",
   "policyFeed": {
     "path": "/policy/2026-11/health-policy-watch.json",
     "sha256": "<64-hex>"
   },
-  "tiles": [
+  "zip3Manifests": {
+    "972": {
+      "path": "/mrf/2026-11/zip3-972/manifest.json",
+      "sha256": "<64-hex>",
+      "byteSize": 3120
+    }
+  }
+}
+```
+
+### 1.2 Regional `zip3-{NNN}/manifest.json` (`/mrf/{YYYY-MM}/zip3-972/manifest.json`, ~10 KB)
+
+Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`..`bucket-f`), preserving $k$-anonymity (no raw NPI or clinical category in the URL).
+
+```json
+{
+  "cycleId": "2026-11",
+  "zip3": "972",
+  "ed25519Signature": "<base64-ed25519-over-canonical-json>",
+  "buckets": [
     {
-      "tileId": "npi-1234567893/core-visits-labs",
-      "partitionType": "NPI",
-      "facilityNpi": "1234567893",
-      "zip3": "972",
-      "category": "core-visits-labs",
-      "path": "/mrf/2026-11/npi-1234567893/core-visits-labs.json",
+      "bucketId": "bucket-a",
+      "path": "/mrf/2026-11/zip3-972/bucket-a.json",
       "merkleRootSha256": "<64-hex>",
-      "recordCount": 42,
-      "byteSize": 18420
+      "recordCount": 64,
+      "byteSize": 24810
     }
   ]
 }
@@ -35,27 +52,31 @@ Published once per monthly CMS cycle at `/mrf/{YYYY-MM}/cycle_manifest.json`.
 
 ---
 
-## 2. `mrf_tile.json` (NPI / ZIP3 × Clinical-Category Tile)
+## 2. `mrf_tile.json` (`/mrf/{YYYY-MM}/zip3-{NNN}/bucket-{0..f}.json`)
 
-Published at `/mrf/{YYYY-MM}/{partition}/{category}.json` (`~15–40 KB` per tile).
+**Strict Rule:** Exactly **one row per source MRF entry** (`sourceType: "HOSPITAL_V3"` or `"PAYER_TIC"`). A single row never merges two different `.json.gz` files under one `provenance` block.
+**RFC 6962 Merkle Rule:** `leafSha256 = SHA-256(0x00 || utf8(rawJsonSlice))`, internal nodes `SHA-256(0x01 || left || right)`, using `leafIndex` parity to order siblings.
 
 ```json
 {
   "cycleId": "2026-11",
-  "tileId": "npi-1234567893/core-visits-labs",
+  "zip3": "972",
+  "bucketId": "bucket-a",
   "merkleRootSha256": "<64-hex>",
-  "attestation": {
-    "regulation": "45 CFR § 180.50",
-    "attesterName": "Dr. Jordan Ellis",
-    "attesterTitle": "Chief Executive Officer, Riverbend Medical Center",
-    "statement": "To the best of my knowledge and belief, the hospital standard charges are complete and accurate.",
-    "byteOffset": 128,
-    "byteLength": 244,
-    "sha256": "<64-hex>"
+  "attestationsByNpi": {
+    "1234567893": {
+      "regulation": "45 CFR § 180.50",
+      "attesterName": "Dr. Jordan Ellis",
+      "attesterTitle": "Chief Executive Officer, Riverbend Medical Center",
+      "statement": "To the best of my knowledge and belief, the hospital standard charges are complete and accurate.",
+      "byteOffset": 128,
+      "byteLength": 244,
+      "sha256": "<64-hex>"
+    }
   },
   "rates": [
     {
-      "id": "rate-99214-pos11-ppo",
+      "id": "tic-99214-pos11-ppo",
       "sourceType": "PAYER_TIC",
       "npi": "1234567893",
       "providerGroupId": "pg-441",
@@ -65,8 +86,37 @@ Published at `/mrf/{YYYY-MM}/{partition}/{category}.json` (`~15–40 KB` per til
       "placeOfService": "11",
       "planLabel": "Pacific Health PPO Gold",
       "rateType": "DOLLAR",
-      "payerRateCents": 14500,
-      "hospitalNegotiatedCents": 15200,
+      "negotiatedCents": 14500,
+      "cashPriceCents": null,
+      "p10AllowedCents": null,
+      "medianAllowedCents": null,
+      "p90AllowedCents": null,
+      "claimCount": null,
+      "effectiveDate": "2026-01-01",
+      "provenance": {
+        "sourceUrl": "https://example.org/mrf/2026-11/payer-tic.json.gz",
+        "sourceCompressedSha256": "<64-hex>",
+        "uncompressedSha256": "<64-hex>",
+        "byteOffset": 4194304,
+        "byteLength": 218,
+        "rawJsonSlice": "{\"code\":\"99214\",\"pos\":\"11\",\"billing_class\":\"professional\",\"negotiated_rate\":145.00}",
+        "leafSha256": "<64-hex>",
+        "leafIndex": 3,
+        "merkleProof": ["<64-hex-sibling-0>", "<64-hex-sibling-1>"]
+      }
+    },
+    {
+      "id": "hosp-99214-pos11-ppo",
+      "sourceType": "HOSPITAL_V3",
+      "npi": "1234567893",
+      "providerGroupId": null,
+      "billingCode": "99214",
+      "billingCodeType": "CPT",
+      "billingClass": "professional",
+      "placeOfService": "11",
+      "planLabel": "Pacific Health PPO Gold",
+      "rateType": "DOLLAR",
+      "negotiatedCents": 15200,
       "cashPriceCents": 13500,
       "p10AllowedCents": 12800,
       "medianAllowedCents": 14800,
@@ -77,11 +127,12 @@ Published at `/mrf/{YYYY-MM}/{partition}/{category}.json` (`~15–40 KB` per til
         "sourceUrl": "https://example.org/mrf/2026-11/hospital-v3.json.gz",
         "sourceCompressedSha256": "<64-hex>",
         "uncompressedSha256": "<64-hex>",
-        "byteOffset": 4194304,
-        "byteLength": 312,
-        "rawJsonSlice": "{\"code\":\"99214\",\"pos\":\"11\",\"negotiated_dollar\":145.00,\"p50\":148.00}",
+        "byteOffset": 8388608,
+        "byteLength": 264,
+        "rawJsonSlice": "{\"code\":\"99214\",\"cash\":135.00,\"negotiated\":152.00,\"p10\":128.00,\"p50\":148.00,\"p90\":175.00}",
         "leafSha256": "<64-hex>",
-        "merkleProof": ["<64-hex-sibling-1>", "<64-hex-sibling-2>"]
+        "leafIndex": 4,
+        "merkleProof": ["<64-hex-sibling-0>", "<64-hex-sibling-1>"]
       }
     }
   ]
@@ -92,17 +143,26 @@ Published at `/mrf/{YYYY-MM}/{partition}/{category}.json` (`~15–40 KB` per til
 
 ## 3. `BillingExtractionSchema` (`packages/shared-schemas`)
 
-Dedicated schema for bill/EOB capture so `DocumentSummaryOutputSchema` stays untouched.
+Dedicated schema for bill/EOB capture so `DocumentSummaryOutputSchema` stays untouched. Supports `CPT`, `HCPCS`, `MS-DRG` (3-digit), `NDC` (10/11-digit), and `RC` (4-digit revenue code), plus `billingClass` and distinct `grossBilledCents` vs. `patientBalanceDueCents`.
 
 ```ts
 import { z } from 'zod';
 
+export const BillingCodeTypeSchema = z.enum(['CPT', 'HCPCS', 'MS-DRG', 'NDC', 'RC']);
+export const BillingClassSchema = z.enum(['professional', 'institutional']);
+
 export const BillingLineExtractedSchema = z.object({
   description: z.string().min(1).max(300),
-  billingCode: z.string().regex(/^([0-9]{4}[0-9A-Z]|[A-Z][0-9]{4})$/).nullable(),
+  billingCodeType: BillingCodeTypeSchema.nullable(),
+  billingCode: z
+    .string()
+    .regex(/^([0-9]{4}[0-9A-Z]|[A-Z][0-9]{4}|[0-9]{3}|[0-9]{4,5}-[0-9]{3,4}-[0-9]{1,2}|[0-9]{10,11})$/)
+    .nullable(),
   modifier: z.string().max(8).nullable(),
+  billingClass: BillingClassSchema.nullable(),
   placeOfService: z.string().regex(/^[0-9]{2}$/).nullable(),
-  billedCents: z.number().int().nonnegative(),
+  grossBilledCents: z.number().int().nonnegative(),
+  patientBalanceDueCents: z.number().int().nonnegative().nullable(),
   allowedCents: z.number().int().nonnegative().nullable(),
   patientOwesCents: z.number().int().nonnegative().nullable(),
   serviceDate: z.string().nullable(),
@@ -124,7 +184,7 @@ export const BillingExtractionSchema = z.object({
 
 ## 4. `ReconciliationResultV2` (`packages/shared-reconcile`)
 
-Separates **Track A (Bill vs. EOB Patient Owes)** from **Track B (Allowed / Self-Pay vs. Published MRFs)**.
+Separates **Track A (Bill Patient Balance Due vs. EOB Patient Owes)** from **Track B (EOB Allowed / Self-Pay Gross vs. Published MRFs)**.
 
 ```ts
 export type CandidateMatchStatus =
@@ -140,16 +200,17 @@ export interface TrackAMismatch {
   billLineId: string | null;
   eobLineId: string | null;
   description: string;
-  billAmountCents: number;
+  billBalanceDueCents: number;
   eobPatientOwesCents: number;
-  differenceCents: number; // billAmountCents - eobPatientOwesCents
+  differenceCents: number; // billBalanceDueCents - eobPatientOwesCents
   reason: string;
 }
 
 export interface TrackBMrfComparison {
   billingCode: string;
+  billingClass: 'professional' | 'institutional' | null;
   matchStatus: CandidateMatchStatus;
-  referenceBasis: 'EOB_ALLOWED' | 'SELF_PAY_BILLED';
+  referenceBasis: 'EOB_ALLOWED' | 'SELF_PAY_GROSS';
   referenceAmountCents: number;
   payerTicRateCents: number | null;
   hospitalNegotiatedCents: number | null;
@@ -160,14 +221,16 @@ export interface TrackBMrfComparison {
   deltaVsPayerTicCents: number | null;
   deltaVsHospitalMedianCents: number | null;
   merkleVerified: boolean;
-  provenanceLeafSha256: string | null;
+  manifestSignatureVerified: boolean;
+  payerLeafSha256: string | null;
+  hospitalLeafSha256: string | null;
 }
 
 export interface ReconciliationResultV2 {
   version: '2.0.0';
   idempotencyKey: string;
   trackA: {
-    totalBilledCents: number;
+    totalBillBalanceDueCents: number;
     totalEobPatientOwesCents: number;
     totalDifferenceCents: number;
     mismatches: TrackAMismatch[]; // sum(differenceCents) === totalDifferenceCents
@@ -182,7 +245,7 @@ export interface ReconciliationResultV2 {
 
 ## 5. `health-policy-watch.json` (Congressional & CMS Policy Feed)
 
-Published monthly at `/policy/{YYYY-MM}/health-policy-watch.json`.
+Published monthly at `/policy/{YYYY-MM}/health-policy-watch.json` and anchored by SHA-256 in `cycle_manifest.json`.
 
 ```json
 {
