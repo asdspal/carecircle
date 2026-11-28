@@ -1,0 +1,18 @@
+{
+  "docType": "visit_notes",
+  "title": "Endocrinology Progress Summary",
+  "medications": [
+    {
+      "name": "Glipizide 5 mg",
+      "asWrittenSchedule": "Take 1 tablet 30 minutes before breakfast"
+    }
+  ],
+  "appointments": [
+    {
+      "provider": "Dr. Marcus Bell",
+      "date": "2026-12-10",
+      "purpose": "A1C review"
+    }
+  ],
+  "obligations": []
+}

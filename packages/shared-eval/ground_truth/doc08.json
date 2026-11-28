@@ -1,0 +1,16 @@
+{
+  "docType": "medication_list",
+  "title": "Scanned OCR Style Medication Card",
+  "medications": [
+    {
+      "name": "Furosemide 20 mg",
+      "asWrittenSchedule": "1 tablet each morning"
+    },
+    {
+      "name": "Potassium Chloride 10 mEq",
+      "asWrittenSchedule": "1 tablet daily with food"
+    }
+  ],
+  "appointments": [],
+  "obligations": []
+}

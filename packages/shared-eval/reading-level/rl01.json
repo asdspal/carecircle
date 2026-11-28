@@ -1,0 +1,6 @@
+{
+  "id": "rl01",
+  "child": "You left the clinic today. Take one blue pill each day. Come back next week to see your doctor.",
+  "plain": "You were discharged from the clinic today with a new daily medicine. Take one tablet every morning and return next week for a follow-up visit.",
+  "detailed": "Following comprehensive inpatient stabilization, the patient is discharged with daily pharmacotherapy and scheduled multidisciplinary pulmonological follow-up evaluation."
+}

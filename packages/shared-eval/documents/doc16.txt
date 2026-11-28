@@ -1,0 +1,3 @@
+CAREPLUS EOB
+Claim: EOB-2026-7720
+Preventive Visit: Billed $210.00, Allowed $180.00, Patient Owes $0.00.

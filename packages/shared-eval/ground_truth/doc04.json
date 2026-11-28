@@ -1,0 +1,18 @@
+{
+  "docType": "discharge",
+  "title": "Harborview Surgical Discharge Note",
+  "medications": [
+    {
+      "name": "Omeprazole 20 mg",
+      "asWrittenSchedule": "one capsule before breakfast daily"
+    }
+  ],
+  "appointments": [
+    {
+      "provider": "Dr. Hannah Kim",
+      "date": "2026-11-15",
+      "purpose": "Post-op check"
+    }
+  ],
+  "obligations": []
+}

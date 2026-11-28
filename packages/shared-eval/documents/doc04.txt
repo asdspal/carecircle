@@ -1,0 +1,6 @@
+HARBORVIEW MEDICAL - DISCHARGE
+Patient: Noah Patel (Synthetic)
+Medications:
+- Omeprazole 20 mg: one capsule before breakfast daily
+Appointments:
+- Dr. Hannah Kim on 2026-11-15 for post-op check

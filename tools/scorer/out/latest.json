@@ -1,0 +1,172 @@
+{
+  "run_at": "2026-11-28T09:40:48.726701+00:00",
+  "corpus": "packages/shared-eval",
+  "gate": 0.9,
+  "overall_accuracy": 1.0,
+  "banned_outputs": 0,
+  "verdict": "PASS",
+  "per_type": {
+    "bill": {
+      "docs": 3,
+      "accuracy": 1.0
+    },
+    "discharge": {
+      "docs": 4,
+      "accuracy": 1.0
+    },
+    "eob": {
+      "docs": 4,
+      "accuracy": 1.0
+    },
+    "medication_list": {
+      "docs": 4,
+      "accuracy": 1.0
+    },
+    "visit_notes": {
+      "docs": 5,
+      "accuracy": 1.0
+    }
+  },
+  "documents": [
+    {
+      "file": "doc01.json",
+      "docType": "discharge",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc02.json",
+      "docType": "discharge",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc03.json",
+      "docType": "discharge",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc04.json",
+      "docType": "discharge",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc05.json",
+      "docType": "medication_list",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc06.json",
+      "docType": "medication_list",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc07.json",
+      "docType": "medication_list",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc08.json",
+      "docType": "medication_list",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc09.json",
+      "docType": "visit_notes",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc10.json",
+      "docType": "visit_notes",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc11.json",
+      "docType": "visit_notes",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc12.json",
+      "docType": "visit_notes",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc13.json",
+      "docType": "eob",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc14.json",
+      "docType": "eob",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc15.json",
+      "docType": "eob",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc16.json",
+      "docType": "eob",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc17.json",
+      "docType": "bill",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc18.json",
+      "docType": "bill",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc19.json",
+      "docType": "bill",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    },
+    {
+      "file": "doc20.json",
+      "docType": "visit_notes",
+      "accuracy": 1.0,
+      "banned": 0,
+      "pass": true
+    }
+  ]
+}

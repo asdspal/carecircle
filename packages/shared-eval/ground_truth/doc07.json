@@ -1,0 +1,16 @@
+{
+  "docType": "medication_list",
+  "title": "Lakeside Outpatient Prescription Summary",
+  "medications": [
+    {
+      "name": "Levothyroxine 50 mcg",
+      "asWrittenSchedule": "Take 1 tablet every morning on an empty stomach"
+    },
+    {
+      "name": "Vitamin D3 1000 IU",
+      "asWrittenSchedule": "Take 1 softgel daily"
+    }
+  ],
+  "appointments": [],
+  "obligations": []
+}

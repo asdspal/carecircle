@@ -1,0 +1,13 @@
+{
+  "docType": "eob",
+  "title": "Multi-Column EOB Claim 5102",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Submit EOB-2026-5102 appeal if disputed",
+      "dueDate": "2026-12-20",
+      "amount": "$50.00"
+    }
+  ]
+}

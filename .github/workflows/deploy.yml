@@ -1,0 +1,25 @@
+name: Deploy Hosted Web
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -w run typecheck && pnpm -w run lint && pnpm -w run test && pnpm -w run build
+      - name: Deploy to Firebase Hosting (with 1 retry)
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          npx --yes firebase-tools@15.37.0 deploy --only hosting,firestore:rules || \
+          npx --yes firebase-tools@15.37.0 deploy --only hosting,firestore:rules

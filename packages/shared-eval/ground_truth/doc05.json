@@ -1,0 +1,20 @@
+{
+  "docType": "medication_list",
+  "title": "Cedar Clinic Active Medication List",
+  "medications": [
+    {
+      "name": "Metformin 500 mg",
+      "asWrittenSchedule": "Take 1 tablet twice daily with meals"
+    },
+    {
+      "name": "Tiotropium 18 mcg",
+      "asWrittenSchedule": "Inhale 1 capsule once daily"
+    },
+    {
+      "name": "Aspirin 81 mg",
+      "asWrittenSchedule": "Take 1 tablet once daily"
+    }
+  ],
+  "appointments": [],
+  "obligations": []
+}

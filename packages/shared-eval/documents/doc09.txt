@@ -1,0 +1,6 @@
+PRIMARY CARE VISIT NOTE
+Provider: Dr. Linh Nguyen
+Date: 2026-10-30
+Plan: Continue current inhaler. Return in 4 weeks.
+Follow-up: Dr. Linh Nguyen on 2026-11-27 for blood pressure check.
+Obligation: Bring home blood pressure log to next visit (due 2026-11-27).

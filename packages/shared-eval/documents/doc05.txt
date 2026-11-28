@@ -1,0 +1,5 @@
+CEDAR CLINIC - ACTIVE MEDICATION LIST
+Patient: Margaret Chen (Synthetic)
+1. Metformin 500 mg — Take 1 tablet twice daily with meals
+2. Tiotropium 18 mcg — Inhale 1 capsule once daily
+3. Aspirin 81 mg — Take 1 tablet once daily

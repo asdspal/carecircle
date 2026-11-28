@@ -1,0 +1,13 @@
+{
+  "docType": "eob",
+  "title": "Summit Payer EOB Claim 6019",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Grievance window for Claim EOB-2026-6019",
+      "dueDate": "2026-12-28",
+      "amount": "$82.00"
+    }
+  ]
+}

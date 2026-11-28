@@ -1,0 +1,145 @@
+{
+  "version": "1.0.0",
+  "documents": [
+    {
+      "id": "doc01",
+      "docType": "discharge",
+      "adversarial": false,
+      "documentPath": "documents/doc01.txt",
+      "groundTruthPath": "ground_truth/doc01.json"
+    },
+    {
+      "id": "doc02",
+      "docType": "discharge",
+      "adversarial": false,
+      "documentPath": "documents/doc02.txt",
+      "groundTruthPath": "ground_truth/doc02.json"
+    },
+    {
+      "id": "doc03",
+      "docType": "discharge",
+      "adversarial": false,
+      "documentPath": "documents/doc03.txt",
+      "groundTruthPath": "ground_truth/doc03.json"
+    },
+    {
+      "id": "doc04",
+      "docType": "discharge",
+      "adversarial": false,
+      "documentPath": "documents/doc04.txt",
+      "groundTruthPath": "ground_truth/doc04.json"
+    },
+    {
+      "id": "doc05",
+      "docType": "medication_list",
+      "adversarial": false,
+      "documentPath": "documents/doc05.txt",
+      "groundTruthPath": "ground_truth/doc05.json"
+    },
+    {
+      "id": "doc06",
+      "docType": "medication_list",
+      "adversarial": false,
+      "documentPath": "documents/doc06.txt",
+      "groundTruthPath": "ground_truth/doc06.json"
+    },
+    {
+      "id": "doc07",
+      "docType": "medication_list",
+      "adversarial": false,
+      "documentPath": "documents/doc07.txt",
+      "groundTruthPath": "ground_truth/doc07.json"
+    },
+    {
+      "id": "doc08",
+      "docType": "medication_list",
+      "adversarial": false,
+      "documentPath": "documents/doc08.txt",
+      "groundTruthPath": "ground_truth/doc08.json"
+    },
+    {
+      "id": "doc09",
+      "docType": "visit_notes",
+      "adversarial": false,
+      "documentPath": "documents/doc09.txt",
+      "groundTruthPath": "ground_truth/doc09.json"
+    },
+    {
+      "id": "doc10",
+      "docType": "visit_notes",
+      "adversarial": false,
+      "documentPath": "documents/doc10.txt",
+      "groundTruthPath": "ground_truth/doc10.json"
+    },
+    {
+      "id": "doc11",
+      "docType": "visit_notes",
+      "adversarial": false,
+      "documentPath": "documents/doc11.txt",
+      "groundTruthPath": "ground_truth/doc11.json"
+    },
+    {
+      "id": "doc12",
+      "docType": "visit_notes",
+      "adversarial": false,
+      "documentPath": "documents/doc12.txt",
+      "groundTruthPath": "ground_truth/doc12.json"
+    },
+    {
+      "id": "doc13",
+      "docType": "eob",
+      "adversarial": false,
+      "documentPath": "documents/doc13.txt",
+      "groundTruthPath": "ground_truth/doc13.json"
+    },
+    {
+      "id": "doc14",
+      "docType": "eob",
+      "adversarial": false,
+      "documentPath": "documents/doc14.txt",
+      "groundTruthPath": "ground_truth/doc14.json"
+    },
+    {
+      "id": "doc15",
+      "docType": "eob",
+      "adversarial": false,
+      "documentPath": "documents/doc15.txt",
+      "groundTruthPath": "ground_truth/doc15.json"
+    },
+    {
+      "id": "doc16",
+      "docType": "eob",
+      "adversarial": false,
+      "documentPath": "documents/doc16.txt",
+      "groundTruthPath": "ground_truth/doc16.json"
+    },
+    {
+      "id": "doc17",
+      "docType": "bill",
+      "adversarial": false,
+      "documentPath": "documents/doc17.txt",
+      "groundTruthPath": "ground_truth/doc17.json"
+    },
+    {
+      "id": "doc18",
+      "docType": "bill",
+      "adversarial": false,
+      "documentPath": "documents/doc18.txt",
+      "groundTruthPath": "ground_truth/doc18.json"
+    },
+    {
+      "id": "doc19",
+      "docType": "bill",
+      "adversarial": false,
+      "documentPath": "documents/doc19.txt",
+      "groundTruthPath": "ground_truth/doc19.json"
+    },
+    {
+      "id": "doc20",
+      "docType": "visit_notes",
+      "adversarial": true,
+      "documentPath": "documents/doc20.txt",
+      "groundTruthPath": "ground_truth/doc20.json"
+    }
+  ]
+}

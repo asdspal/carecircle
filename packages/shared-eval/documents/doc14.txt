@@ -1,0 +1,6 @@
+EOB MULTI-COLUMN STATEMENT
+Claim: EOB-2026-5102
+Code   Description              Billed    Allowed   You Owe
+99214  Outpatient Visit         $380.00   $250.00   $50.00
+80053  Metabolic Panel          $220.00   $140.00   $0.00
+File any appeal by 2026-12-20.

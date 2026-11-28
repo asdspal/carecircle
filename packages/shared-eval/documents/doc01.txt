@@ -1,0 +1,9 @@
+RIVERBEND MEDICAL CENTER - DISCHARGE SUMMARY
+Patient: Margaret Chen (Synthetic)
+Discharge Date: 2026-10-16
+Medications:
+- Prednisone 40 mg: one tablet by mouth once daily for 5 days
+- Albuterol inhaler 90 mcg: inhale 2 puffs every 4 to 6 hours as needed
+Follow-up:
+- Dr. Amara Okafor (Pulmonology) on 2026-10-23
+Warning signs: Shortness of breath that worsens, fever above 101 F.

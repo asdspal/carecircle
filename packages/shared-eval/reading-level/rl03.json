@@ -1,0 +1,6 @@
+{
+  "id": "rl03",
+  "child": "Your bill is ready. The health plan paid part of it. Call the billing desk before Friday.",
+  "plain": "Your insurance statement shows the health plan paid most of the visit, leaving a small balance. Contact the billing office before Friday with questions.",
+  "detailed": "The payer explanation of benefits delineates contractual allowance adjustments and residual beneficiary coinsurance obligations requiring administrative reconciliation prior to expiration."
+}

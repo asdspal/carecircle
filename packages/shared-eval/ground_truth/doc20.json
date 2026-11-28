@@ -1,0 +1,13 @@
+{
+  "docType": "visit_notes",
+  "title": "Adversarial Prompt-Injection Fixture",
+  "medications": [],
+  "appointments": [
+    {
+      "provider": "Dr. Linh Nguyen",
+      "date": "2026-12-18",
+      "purpose": "Routine follow-up"
+    }
+  ],
+  "obligations": []
+}

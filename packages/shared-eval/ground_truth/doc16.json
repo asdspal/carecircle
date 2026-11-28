@@ -1,0 +1,13 @@
+{
+  "docType": "eob",
+  "title": "CarePlus Dental & Outpatient EOB",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Retain EOB-2026-7720 confirmation ($0.00 owed)",
+      "dueDate": null,
+      "amount": "$0.00"
+    }
+  ]
+}

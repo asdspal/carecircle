@@ -1,0 +1,13 @@
+{
+  "docType": "visit_notes",
+  "title": "Letter With Embedded Care Obligation",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Complete fasting lipid blood draw at Riverbend Lab",
+      "dueDate": "2026-12-05",
+      "amount": null
+    }
+  ]
+}

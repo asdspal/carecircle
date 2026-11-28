@@ -1,0 +1,16 @@
+{
+  "docType": "medication_list",
+  "title": "Northside Pharmacy Reconciliation Sheet",
+  "medications": [
+    {
+      "name": "Amlodipine 5 mg",
+      "asWrittenSchedule": "Take 1 tablet by mouth every morning"
+    },
+    {
+      "name": "Sertraline 50 mg",
+      "asWrittenSchedule": "Take 1 tablet once daily"
+    }
+  ],
+  "appointments": [],
+  "obligations": []
+}

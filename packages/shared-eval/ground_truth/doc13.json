@@ -1,0 +1,13 @@
+{
+  "docType": "eob",
+  "title": "Pacific Health EOB Claim 4471",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Patient responsibility or appeal review for Claim EOB-2026-4471",
+      "dueDate": "2026-12-14",
+      "amount": "$780.00"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "docType": "visit_notes",
+  "title": "Pulmonology Clinic Consultation Note",
+  "medications": [],
+  "appointments": [
+    {
+      "provider": "Dr. Amara Okafor",
+      "date": "2026-12-03",
+      "purpose": "Spirometry review"
+    }
+  ],
+  "obligations": []
+}

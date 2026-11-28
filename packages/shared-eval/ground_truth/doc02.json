@@ -1,0 +1,28 @@
+{
+  "docType": "discharge",
+  "title": "Valley General Cardiology Discharge",
+  "medications": [
+    {
+      "name": "Lisinopril 10 mg",
+      "asWrittenSchedule": "take one tablet daily"
+    },
+    {
+      "name": "Atorvastatin 20 mg",
+      "asWrittenSchedule": "take one tablet at bedtime"
+    }
+  ],
+  "appointments": [
+    {
+      "provider": "Dr. Priya Nair",
+      "date": "2026-11-04",
+      "purpose": "Cardiology review"
+    }
+  ],
+  "obligations": [
+    {
+      "description": "Schedule outpatient lab panel within 7 days",
+      "dueDate": "2026-10-30",
+      "amount": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "docType": "visit_notes",
+  "title": "Riverbend Primary Care Follow-Up Note",
+  "medications": [],
+  "appointments": [
+    {
+      "provider": "Dr. Linh Nguyen",
+      "date": "2026-11-27",
+      "purpose": "Blood pressure check"
+    }
+  ],
+  "obligations": [
+    {
+      "description": "Bring home blood pressure log to next visit",
+      "dueDate": "2026-11-27",
+      "amount": null
+    }
+  ]
+}

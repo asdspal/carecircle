@@ -11,21 +11,16 @@ PHI_PATTERNS = [
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
 ]
 
-BANNED_MEDICAL_PATTERNS = [
-    ("DIAGNOSIS_CLAIM", re.compile(r"\byou (?:have|probably have|are diagnosed with)\b", re.I)),
-    ("DOSAGE_MATH", re.compile(r"\badjust your dose\b", re.I)),
-]
-
 
 def scan_dir(root: pathlib.Path) -> list[str]:
     findings: list[str] = []
-    skip_dirs = {"node_modules", ".git", "dist", "playwright-report", "test-results"}
+    skip_dirs = {"node_modules", ".git", "dist", "playwright-report", "test-results", "build", ".gradle"}
     for path in root.rglob("*"):
         if any(part in skip_dirs for part in path.parts):
             continue
         if not path.is_file() or path.suffix not in {".ts", ".tsx", ".txt", ".json", ".md"}:
             continue
-        if path.name in {"scan_surfaces.py", "index.spec.ts"}:
+        if path.name in {"scan_surfaces.py", "banned_outputs.py", "index.spec.ts"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for label, pat in PHI_PATTERNS:
@@ -37,8 +32,11 @@ def scan_dir(root: pathlib.Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=pathlib.Path, default=pathlib.Path("."))
+    parser.add_argument("--fixtures", type=pathlib.Path, default=None)
     args = parser.parse_args()
     issues = scan_dir(args.repo)
+    if args.fixtures and args.fixtures.exists():
+        issues.extend(scan_dir(args.fixtures))
     if issues:
         for i in issues:
             print(f"FAIL: {i}", file=sys.stderr)

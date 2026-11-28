@@ -1,0 +1,13 @@
+{
+  "docType": "bill",
+  "title": "Oakridge Physical Therapy Statement 114",
+  "medications": [],
+  "appointments": [],
+  "obligations": [
+    {
+      "description": "Pay Oakridge PT Statement 114",
+      "dueDate": "2026-12-15",
+      "amount": "$95.00"
+    }
+  ]
+}

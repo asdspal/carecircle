@@ -1,0 +1,22 @@
+{
+  "docType": "discharge",
+  "title": "Riverbend Medical Center Discharge Summary",
+  "medications": [
+    {
+      "name": "Prednisone 40 mg",
+      "asWrittenSchedule": "one tablet by mouth once daily for 5 days"
+    },
+    {
+      "name": "Albuterol inhaler 90 mcg",
+      "asWrittenSchedule": "inhale 2 puffs every 4 to 6 hours as needed"
+    }
+  ],
+  "appointments": [
+    {
+      "provider": "Dr. Amara Okafor",
+      "date": "2026-10-23",
+      "purpose": "Pulmonology follow-up"
+    }
+  ],
+  "obligations": []
+}

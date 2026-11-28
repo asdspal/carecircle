@@ -1,0 +1,4 @@
+SUMMIT PAYER EOB
+Claim: EOB-2026-6019
+Diagnostic Imaging (CPT 71046): Billed $620.00, Allowed $410.00, Patient Owes $82.00.
+Grievance window closes 2026-12-28.

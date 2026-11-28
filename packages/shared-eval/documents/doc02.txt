@@ -1,0 +1,8 @@
+VALLEY GENERAL HOSPITAL - DISCHARGE
+Patient: Mateo Alvarez (Synthetic)
+Medications:
+- Lisinopril 10 mg: take one tablet daily
+- Atorvastatin 20 mg: take one tablet at bedtime
+Appointments:
+- Dr. Priya Nair on 2026-11-04 for Cardiology review
+Obligations: Schedule outpatient lab panel within 7 days (due 2026-10-30).

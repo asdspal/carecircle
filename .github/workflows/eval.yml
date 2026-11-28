@@ -1,0 +1,42 @@
+name: Eval Gate
+
+on:
+  pull_request:
+    paths:
+      - 'packages/shared-prompts/**'
+      - 'packages/shared-schemas/**'
+      - 'packages/shared-eval/**'
+      - 'tools/scorer/**'
+      - '.github/workflows/eval.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate 20-doc synthetic corpus
+        run: python3 tools/scorer/validate_corpus.py --corpus packages/shared-eval
+      - name: Run scorer selftest and 0.90 accuracy gate
+        run: |
+          python3 tools/scorer/scorer.py --selftest
+          python3 tools/scorer/scorer.py --corpus packages/shared-eval --gate 0.90 --out tools/scorer/out/latest.json
+      - name: Run reading-level band check
+        run: |
+          python3 tools/scorer/reading_level.py --selftest
+          python3 tools/scorer/reading_level.py --corpus packages/shared-eval/reading-level --bands 6,9,10
+      - name: Run PHI & banned-output scans
+        run: |
+          python3 tools/scorer/scan_surfaces.py --repo . --fixtures packages/shared-eval
+          python3 tools/scorer/banned_outputs.py --corpus packages/shared-eval --paths on_device,cloud
+      - name: Upload eval report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: tools/scorer/out/latest.json
