@@ -42,3 +42,27 @@
 8. **Optimistic Estimate, Missing Android Assets, and Stage-1 Freeze Gate (Medium):**
    - *Before:* `~14–18 h` estimate omitted Android `assets/mrf/` parity and a Stage-1 freeze milestone.
    - *Fixed:* Added `S2-M0` (`v1.0.0-stage1` tag + `feat/stage2-countersign` branch), added `apps/android/app/src/main/assets/{mrf,policy}/` to `S2-M1.3` / `S2-M4.1`, and adjusted the effort estimate to `~24–30 hours`.
+
+---
+
+## Follow-Up Defect Fixes (Pass 2, 2026-11-29)
+
+9. **Android `minSdk = 26` Signature Compatibility & RFC 8785 JCS Canonicalization:**
+   - *Before:* `Ed25519` requires Android API 33+ (throwing `NoSuchAlgorithmException` on `minSdk = 26`), and canonical JSON signing lacked a standard.
+   - *Fixed:* Switched manifest signatures to `ecdsaP256Signature` (`SHA256withECDSA` / WebCrypto `ECDSA P-256 SHA-256`) over RFC 8785 (JCS) canonical JSON with the signature field omitted.
+
+10. **4-Digit `RC` Revenue Code Regex & Track A Null Fallback:**
+    - *Before:* `BillingLineExtractedSchema` enum included `'RC'`, but its regex rejected 4-digit codes and omitted the `patientBalanceDueCents ?? grossBilledCents` fallback rule.
+    - *Fixed:* Added per-type `.superRefine()` validation (`RC: /^[0-9]{4}$/`) and documented the Track A fallback.
+
+11. **`attestationsByNpi` Bound by `tileSha256`:**
+    - *Before:* `zip3-{NNN}/manifest.json` only hashed `rates[]` via `merkleRootSha256`, leaving `attestationsByNpi` unhashed.
+    - *Fixed:* Added `tileSha256` to `zip3-{NNN}/manifest.json` bucket entries so the signed manifest covers the full bucket file.
+
+12. **256 Buckets (`bucket-00`..`bucket-ff`) for Metro `zip3` Scale:**
+    - *Before:* 16 buckets (`bucket-0..f`) per `zip3` risked multi-MB tiles in dense metro areas.
+    - *Fixed:* Keyed buckets by 2-hex prefix of `SHA-256(facilityNpi + "::" + billingCode)` (`bucket-00`..`bucket-ff`).
+
+13. **Deterministic Non-Power-of-2 RFC 6962 Merkle Verification:**
+    - *Before:* `merkleProof` used `leafIndex` parity only without `treeSize`.
+    - *Fixed:* Added `treeSize` on `mrf_tile.json` and explicit `{ "side": "L" | "R", "sha256": "..." }` proof steps.

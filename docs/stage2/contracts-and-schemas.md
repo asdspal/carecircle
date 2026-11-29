@@ -8,13 +8,15 @@
 
 ### 1.1 Top-Level `cycle_manifest.json` (`/mrf/{YYYY-MM}/cycle_manifest.json`, ~5 KB)
 
+**Signing Rule:** `ecdsaP256Signature` signs the **RFC 8785 (JCS)** canonical JSON serialization of the object with the `ecdsaP256Signature` field omitted, using ECDSA P-256 (`SHA256withECDSA`, Android API 26+ & WebCrypto compatible).
+
 ```json
 {
   "cycleId": "2026-11",
   "publishedAt": "2026-11-01T00:00:00Z",
   "schemaVersion": "2.1.0",
-  "signingKeyId": "carecircle-mrf-2026",
-  "ed25519Signature": "<base64-ed25519-over-canonical-json>",
+  "signingKeyId": "carecircle-mrf-p256-2026",
+  "ecdsaP256Signature": "<base64-ecdsa-p256-over-rfc8785-jcs>",
   "policyFeed": {
     "path": "/policy/2026-11/health-policy-watch.json",
     "sha256": "<64-hex>"
@@ -31,20 +33,21 @@
 
 ### 1.2 Regional `zip3-{NNN}/manifest.json` (`/mrf/{YYYY-MM}/zip3-972/manifest.json`, ~10 KB)
 
-Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`..`bucket-f`), preserving $k$-anonymity (no raw NPI or clinical category in the URL).
+Tiles are partitioned into **256 buckets (`bucket-00`..`bucket-ff`)** by the 2-hex prefix of `SHA-256(facilityNpi + "::" + billingCode)`, preserving $k$-anonymity (no raw NPI or clinical category in the URL) while keeping each bucket `~20–60 KB`. Each entry records `tileSha256` (binding the entire file including `attestationsByNpi`) alongside `merkleRootSha256`.
 
 ```json
 {
   "cycleId": "2026-11",
   "zip3": "972",
-  "ed25519Signature": "<base64-ed25519-over-canonical-json>",
+  "ecdsaP256Signature": "<base64-ecdsa-p256-over-rfc8785-jcs>",
   "buckets": [
     {
-      "bucketId": "bucket-a",
-      "path": "/mrf/2026-11/zip3-972/bucket-a.json",
+      "bucketId": "bucket-a4",
+      "path": "/mrf/2026-11/zip3-972/bucket-a4.json",
+      "tileSha256": "<64-hex>",
       "merkleRootSha256": "<64-hex>",
-      "recordCount": 64,
-      "byteSize": 24810
+      "recordCount": 4,
+      "byteSize": 4120
     }
   ]
 }
@@ -52,16 +55,17 @@ Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`.
 
 ---
 
-## 2. `mrf_tile.json` (`/mrf/{YYYY-MM}/zip3-{NNN}/bucket-{0..f}.json`)
+## 2. `mrf_tile.json` (`/mrf/{YYYY-MM}/zip3-{NNN}/bucket-{00..ff}.json`)
 
 **Strict Rule:** Exactly **one row per source MRF entry** (`sourceType: "HOSPITAL_V3"` or `"PAYER_TIC"`). A single row never merges two different `.json.gz` files under one `provenance` block.
-**RFC 6962 Merkle Rule:** `leafSha256 = SHA-256(0x00 || utf8(rawJsonSlice))`, internal nodes `SHA-256(0x01 || left || right)`, using `leafIndex` parity to order siblings.
+**RFC 6962 Merkle Rule:** `leafSha256 = SHA-256(0x00 || utf8(rawJsonSlice))`, internal nodes `SHA-256(0x01 || left || right)`. Each `provenance` carries `leafIndex`, tile-level `treeSize`, and explicit `{ "side": "L" | "R", "sha256": "<64-hex>" }` proof steps so non-power-of-2 trees verify deterministically in TS and Kotlin.
 
 ```json
 {
   "cycleId": "2026-11",
   "zip3": "972",
-  "bucketId": "bucket-a",
+  "bucketId": "bucket-a4",
+  "treeSize": 4,
   "merkleRootSha256": "<64-hex>",
   "attestationsByNpi": {
     "1234567893": {
@@ -101,8 +105,11 @@ Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`.
         "byteLength": 218,
         "rawJsonSlice": "{\"code\":\"99214\",\"pos\":\"11\",\"billing_class\":\"professional\",\"negotiated_rate\":145.00}",
         "leafSha256": "<64-hex>",
-        "leafIndex": 3,
-        "merkleProof": ["<64-hex-sibling-0>", "<64-hex-sibling-1>"]
+        "leafIndex": 2,
+        "merkleProof": [
+          { "side": "R", "sha256": "<64-hex-sibling-3>" },
+          { "side": "L", "sha256": "<64-hex-node-0-1>" }
+        ]
       }
     },
     {
@@ -131,8 +138,11 @@ Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`.
         "byteLength": 264,
         "rawJsonSlice": "{\"code\":\"99214\",\"cash\":135.00,\"negotiated\":152.00,\"p10\":128.00,\"p50\":148.00,\"p90\":175.00}",
         "leafSha256": "<64-hex>",
-        "leafIndex": 4,
-        "merkleProof": ["<64-hex-sibling-0>", "<64-hex-sibling-1>"]
+        "leafIndex": 3,
+        "merkleProof": [
+          { "side": "L", "sha256": "<64-hex-sibling-2>" },
+          { "side": "L", "sha256": "<64-hex-node-0-1>" }
+        ]
       }
     }
   ]
@@ -143,7 +153,9 @@ Tiles are partitioned by **1-hex prefix of `SHA-256(facilityNpi)`** (`bucket-0`.
 
 ## 3. `BillingExtractionSchema` (`packages/shared-schemas`)
 
-Dedicated schema for bill/EOB capture so `DocumentSummaryOutputSchema` stays untouched. Supports `CPT`, `HCPCS`, `MS-DRG` (3-digit), `NDC` (10/11-digit), and `RC` (4-digit revenue code), plus `billingClass` and distinct `grossBilledCents` vs. `patientBalanceDueCents`.
+Dedicated schema for bill/EOB capture so `DocumentSummaryOutputSchema` stays untouched. Supports `CPT`, `HCPCS`, `MS-DRG` (3-digit), `NDC` (10/11-digit or hyphenated), and `RC` (4-digit revenue code), plus `billingClass` and distinct `grossBilledCents` vs. `patientBalanceDueCents`.
+
+**Track A Balance Fallback Rule:** When `docKind === 'bill'` and `patientBalanceDueCents` is `null` (single-column clinic/self-pay bill), Track A deterministically uses `billBalanceDueCents = patientBalanceDueCents ?? grossBilledCents`.
 
 ```ts
 import { z } from 'zod';
@@ -151,22 +163,39 @@ import { z } from 'zod';
 export const BillingCodeTypeSchema = z.enum(['CPT', 'HCPCS', 'MS-DRG', 'NDC', 'RC']);
 export const BillingClassSchema = z.enum(['professional', 'institutional']);
 
-export const BillingLineExtractedSchema = z.object({
-  description: z.string().min(1).max(300),
-  billingCodeType: BillingCodeTypeSchema.nullable(),
-  billingCode: z
-    .string()
-    .regex(/^([0-9]{4}[0-9A-Z]|[A-Z][0-9]{4}|[0-9]{3}|[0-9]{4,5}-[0-9]{3,4}-[0-9]{1,2}|[0-9]{10,11})$/)
-    .nullable(),
-  modifier: z.string().max(8).nullable(),
-  billingClass: BillingClassSchema.nullable(),
-  placeOfService: z.string().regex(/^[0-9]{2}$/).nullable(),
-  grossBilledCents: z.number().int().nonnegative(),
-  patientBalanceDueCents: z.number().int().nonnegative().nullable(),
-  allowedCents: z.number().int().nonnegative().nullable(),
-  patientOwesCents: z.number().int().nonnegative().nullable(),
-  serviceDate: z.string().nullable(),
-});
+const CODE_REGEX_BY_TYPE: Record<z.infer<typeof BillingCodeTypeSchema>, RegExp> = {
+  CPT: /^[0-9]{4}[0-9A-Z]$/,
+  HCPCS: /^[A-Z][0-9]{4}$/,
+  'MS-DRG': /^[0-9]{3}$/,
+  NDC: /^([0-9]{4,5}-[0-9]{3,4}-[0-9]{1,2}|[0-9]{10,11})$/,
+  RC: /^[0-9]{4}$/,
+};
+
+export const BillingLineExtractedSchema = z
+  .object({
+    description: z.string().min(1).max(300),
+    billingCodeType: BillingCodeTypeSchema.nullable(),
+    billingCode: z.string().max(20).nullable(),
+    modifier: z.string().max(8).nullable(),
+    billingClass: BillingClassSchema.nullable(),
+    placeOfService: z.string().regex(/^[0-9]{2}$/).nullable(),
+    grossBilledCents: z.number().int().nonnegative(),
+    patientBalanceDueCents: z.number().int().nonnegative().nullable(),
+    allowedCents: z.number().int().nonnegative().nullable(),
+    patientOwesCents: z.number().int().nonnegative().nullable(),
+    serviceDate: z.string().nullable(),
+  })
+  .superRefine((line, ctx) => {
+    if (line.billingCode && line.billingCodeType) {
+      if (!CODE_REGEX_BY_TYPE[line.billingCodeType].test(line.billingCode)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['billingCode'],
+          message: `Invalid ${line.billingCodeType} billingCode format`,
+        });
+      }
+    }
+  });
 
 export const BillingExtractionSchema = z.object({
   docKind: z.enum(['bill', 'eob']),

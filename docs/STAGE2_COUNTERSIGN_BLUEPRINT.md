@@ -11,8 +11,8 @@
 In **Stage 1**, CareCircle delivers the local-first family care binder, hybrid on-device/consented-cloud summarization (`ONLY_ON_DEVICE` / `ONLY_IN_CLOUD`), 2-way EOB-vs-bill reconciliation (`packages/shared-reconcile`), and consented family circle sync.
 
 In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and Android clients without sacrificing CareCircle's zero-PHI-egress privacy model or serverless architecture:
-1. **Pre-Tiled $k$-Anonymous MRF Indexing:** Multi-gigabyte Hospital (`45 CFR § 180.50`) and Payer (`CMS-9882-F`) `.json.gz` Machine-Readable Files (MRFs) are streamed once per monthly CMS cycle in $O(1)$ memory into **2-level `zip3` + hashed-NPI bucket tiles** (`/mrf/{YYYY-MM}/zip3-{NNN}/bucket-{0..f}.json`, ~15–40 KB each) with `(byteOffset, byteLength)` coordinates, one row per source MRF entry, and RFC 6962 SHA-256 Merkle proofs anchored to an Ed25519-signed `cycle_manifest.json`.
-2. **Privacy-Preserving (`k`-Anonymous) Care-Profile Watchlist:** On-device extraction of the patient's **location (`ZIP3` / Facility NPI)**, **conditions/specialty**, and **drugs (`HCPCS J-codes` / `NDC`)** maps locally to coarse `zip3 + bucket` paths — so the client **never sends raw NPIs, diagnoses, medications, or billing PHI in CDN URLs or headers**, and filters down to the patient's specific NPI/codes locally in IndexedDB/Room after download.
+1. **Pre-Tiled $k$-Anonymous MRF Indexing:** Multi-gigabyte Hospital (`45 CFR § 180.50`) and Payer (`CMS-9882-F`) `.json.gz` Machine-Readable Files (MRFs) are streamed once per monthly CMS cycle in $O(1)$ memory into **2-level `zip3` + 256-bucket hashed tiles** (`/mrf/{YYYY-MM}/zip3-{NNN}/bucket-{00..ff}.json`, ~20–60 KB each) with `(byteOffset, byteLength)` coordinates, one row per source MRF entry, and RFC 6962 SHA-256 Merkle proofs anchored to an ECDSA P-256 (RFC 8785 JCS) signed `cycle_manifest.json`.
+2. **Privacy-Preserving (`k`-Anonymous) Care-Profile Watchlist:** On-device extraction of the patient's **location (`ZIP3` / Facility NPI)**, **conditions/specialty**, and **drugs (`HCPCS J-codes` / `NDC`)** maps locally to coarse `zip3 + bucket-{00..ff}` paths (`SHA-256(facilityNpi + "::" + billingCode)[0:2]`) — so the client **never sends raw NPIs, diagnoses, medications, or billing PHI in CDN URLs or headers**, and filters down to the patient's specific NPI/codes locally in IndexedDB/Room after download.
 3. **Two-Track Deterministic Reconciliation:**
    - **Track A (Patient Balance Audit):** `Provider Bill Patient Balance Due` vs. `EOB Patient Responsibility` (integer cents).
    - **Track B (Countersign MRF Rate Audit):** `EOB Allowed Amount` (or `Self-Pay Gross Billed`) vs. `Payer TiC MRF Rate` (`PAYER_TIC`) and `Hospital v3.0.0 Negotiated / Cash / EDI-835 10th–50th–90th Percentiles` (`HOSPITAL_V3`), matched by `billingClass` (`professional` | `institutional`) with 6-state candidate disambiguation (`MATCHED`, `PARTIAL_HOSPITAL_ONLY`, `NOT_PUBLISHED_FOR_NPI`, `AMBIGUOUS_MATCH`, `INSUFFICIENT_CONTEXT`, `UNSUPPORTED_RATE_FORM`) and evidence-backed Innocent Explanation checks.
@@ -27,7 +27,7 @@ In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and 
 | **Reconciliation Scope** | 2-way Bill vs. EOB on demo fixture (`packages/shared-reconcile`) | 2-Track (Track A: Bill Due vs. EOB Owes; Track B: Allowed/Self-Pay vs. Payer TiC + Hospital v3.0.0 EDI-835 p10/median/p90) wired to captured records + live workbench |
 | **Algorithmic Fixes** | Greedy line matching, unmatched EOB lines omitted from mismatch sum, false-positive `EFFECTIVE_DATE_DRIFT` | Deterministic key matching (`code + modifier + billingClass + serviceDate`), symmetric unmatched-line reporting, MRF `effectiveDate` comparison, `BUNDLING_PACKAGING` defaults to `VERIFY` without NCCI edits |
 | **Billing Extraction** | `BillLineItemSchema` / `EobLineItemSchema` unused in UI | Dedicated `BillingExtractionSchema` (`grossBilledCents`, `patientBalanceDueCents`, `billingCodeType`, `billingClass`) kept separate from `DocumentSummaryOutputSchema` |
-| **MRF Data Ingestion** | Standalone Countersign (`vec![]` OOM bug, 3x read passes, 64 KB unbuffered `RangeReader`) | Fixed $O(1)$ streaming indexer (`tools/mrf/build_tiles.py` / Rust `io::sink()`) outputting 2-level `zip3` + hashed-NPI bucket tiles + RFC 6962 Merkle proofs + Ed25519-signed manifest |
+| **MRF Data Ingestion** | Standalone Countersign (`vec![]` OOM bug, 3x read passes, 64 KB unbuffered `RangeReader`) | Fixed $O(1)$ streaming indexer (`tools/mrf/build_tiles.py` / Rust `io::sink()`) outputting 2-level `zip3` + 256-bucket tiles + RFC 6962 Merkle proofs + ECDSA P-256 (JCS) signed manifest |
 | **Policy & Legislation** | Not present | Monthly public `health-policy-watch.json` matched locally against extracted drugs, codes, and care settings (`POS 11` vs. `POS 22`) |
 
 ---
@@ -40,16 +40,16 @@ In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and 
 |                                                                                   |
 |  1. Hospital v3.0.0 (.json.gz) + Payer TiC (.json.gz)                             |
 |     └─> O(1) Streaming Indexer (Python/Rust, io::sink())                          |
-|         ├─ Partition by: zip3 + 1-hex sha256(npi)[0] bucket (k-anonymous)         |
+|         ├─ Partition by: zip3 + 2-hex sha256(npi::code)[0:2] bucket (k-anonymous)  |
 |         ├─ Emit 1 row per source MRF entry (HOSPITAL_V3 or PAYER_TIC)             |
-|         └─ Build RFC 6962 Merkle tree (0x00 leaf / 0x01 node) + Ed25519 sign root |
+|         └─ Build RFC 6962 Merkle tree (0x00/0x01) + ECDSA P-256 (JCS) sign root   |
 |  2. Congress.gov + Federal Register / CMS Feeds                                   |
 |     └─> health-policy-watch.json (Tier 1 Enacted vs. Tier 2 Pending Bills)        |
 |                                                                                   |
 |  Output -> Static CDN / Firebase Hosting + Android Offline Assets:                |
 |    /mrf/{YYYY-MM}/cycle_manifest.json              (top-level zip3 index + sig)   |
-|    /mrf/{YYYY-MM}/zip3-{NNN}/manifest.json         (bucket Merkle roots + sig)    |
-|    /mrf/{YYYY-MM}/zip3-{NNN}/bucket-{0..f}.json    (~15–40 KB per bucket)         |
+|    /mrf/{YYYY-MM}/zip3-{NNN}/manifest.json         (tileSha256 + roots + sig)     |
+|    /mrf/{YYYY-MM}/zip3-{NNN}/bucket-{00..ff}.json  (~20–60 KB per bucket)         |
 |    /policy/{YYYY-MM}/health-policy-watch.json      (~15 KB)                       |
 +-----------------------------------------------------------------------------------+
                                         |
@@ -61,13 +61,13 @@ In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and 
 |  [1] Document Capture & BillingExtractionSchema                                   |
 |      └─ Extracts: Facility NPI (Luhn 80840), ZIP3, billingClass, CPT/HCPCS/DRG/NDC|
 |  [2] On-Device Clinical-to-MRF Watchlist Mapper                                   |
-|      └─ Computes zip3 + sha256(npi)[0] locally; checks zip3 manifest diffs        |
+|      └─ Computes zip3 + sha256(npi::code)[0:2] locally; checks zip3 manifest diffs|
 |      └─ Validates Content-Type: application/json + Zod schema (blocks SPA 200 HTML)|
-|  [3] Two-Track Countersign Reconciler + RFC 6962 Merkle & Ed25519 Verifier        |
+|  [3] Two-Track Countersign Reconciler + RFC 6962 Merkle & ECDSA P-256 Verifier    |
 |      ├─ Track A: Bill Balance Due vs. EOB Patient Owes (integer cents)            |
 |      ├─ Track B: EOB Allowed (or Self-Pay Gross) vs. PAYER_TIC & HOSPITAL_V3      |
 |      ├─ 6-State Disambiguator + 5 Innocent Explanation Checks                     |
-|      └─ WebCrypto / MessageDigest SHA-256 + RFC 6962 Merkle + Ed25519 verification|
+|      └─ WebCrypto / MessageDigest SHA-256 + RFC 6962 Merkle + ECDSA P-256 verify  |
 |  [4] On-Device Policy Matcher & Sign-Out Purge                                    |
 |      └─ Matches local drugs/settings against Tier 1 & Tier 2; wipes tiles on logout|
 |  [5] Countersign Evidence & Inquiry Packet Export                                 |
@@ -80,9 +80,9 @@ In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and 
 ## 4. Core Technical Specifications (Stage 2)
 
 ### 4.1 $k$-Anonymous MRF Tile Partitioning & Cryptographic Verification
-- **2-Level Manifest + Hashed Bucket Partition:** Top-level `cycle_manifest.json` (~5 KB) maps each `zip3` to `/mrf/{YYYY-MM}/zip3-{NNN}/manifest.json` (~10 KB), which lists 16 `bucket-{0..f}.json` tiles keyed by `sha256(facilityNpi)[0]`. Raw NPIs and clinical categories **never** appear in CDN URLs.
+- **2-Level Manifest + 256 Hashed Bucket Partition:** Top-level `cycle_manifest.json` (~5 KB) maps each `zip3` to `/mrf/{YYYY-MM}/zip3-{NNN}/manifest.json` (~10 KB), which lists 256 `bucket-{00..ff}.json` tiles keyed by `sha256(facilityNpi + "::" + billingCode)[0:2]`, binding each bucket's full JSON via `tileSha256` (covering `attestationsByNpi`) and `merkleRootSha256`. Raw NPIs and clinical categories **never** appear in CDN URLs.
 - **One Row Per Source Entry:** Each `rates[]` record represents a single MRF source (`HOSPITAL_V3` or `PAYER_TIC`) so its `provenance` (`sourceUrl`, `sourceCompressedSha256`, `uncompressedSha256`, `byteOffset`, `byteLength`, `rawJsonSlice`, `leafSha256`, `leafIndex`, `merkleProof[]`) binds 1-to-1 to one `.json.gz` file.
-- **RFC 6962 Merkle + Ed25519 Manifest Signature:** Leaves hash `SHA-256(0x00 || rawJsonSlice)`, internal nodes hash `SHA-256(0x01 || left || right)` using `leafIndex` parity, and `cycle_manifest.json` / `zip3/manifest.json` carry an offline `ed25519Signature` verified against a pinned build public key.
+- **RFC 6962 Merkle + ECDSA P-256 (RFC 8785 JCS) Manifest Signature:** Leaves hash `SHA-256(0x00 || rawJsonSlice)`, internal nodes hash `SHA-256(0x01 || left || right)` using `treeSize` and explicit `{ side: 'L' | 'R', sha256 }` proof steps, and `cycle_manifest.json` / `zip3/manifest.json` carry an offline `ecdsaP256Signature` over RFC 8785 JCS canonical JSON verified against a pinned build public key (Android API 26+ & WebCrypto compatible).
 
 ### 4.2 Dedicated `BillingExtractionSchema` (Zero Regression to Stage 1)
 - `DocumentSummaryOutputSchema` (used by the Stage 1 clinical capture & 20-doc `M6` eval gate) remains **unchanged**.
@@ -108,7 +108,7 @@ In **Stage 2**, CareCircle integrates **Countersign** directly into the Web and 
 | Milestone | Scope | Key Deliverables & Exit Gate |
 |---|---|---|
 | **`S2-M0`: Stage 1 Freeze & Branch Setup** | Preserve Stage 1 hackathon submission untouched | Tag `v1.0.0-stage1` on `main`; branch `feat/stage2-countersign` |
-| **`S2-M1`: Streaming MRF Tiler & Signed Manifest** | Fix standalone Countersign $O(N)$ RAM/read bugs; build 2-level `zip3` + hashed-NPI bucket tiler | `tools/mrf/build_tiles.py` (streaming `io::sink()`), synthetic Hospital v3.0.0 + Payer TiC `.json.gz`, RFC 6962 + Ed25519 manifest verified on Web & Android assets |
+| **`S2-M1`: Streaming MRF Tiler & Signed Manifest** | Fix standalone Countersign $O(N)$ RAM/read bugs; build 2-level `zip3` + 256-bucket tiler | `tools/mrf/build_tiles.py` (streaming `io::sink()`), synthetic Hospital v3.0.0 + Payer TiC `.json.gz`, RFC 6962 + ECDSA P-256 (JCS) manifest verified on Web & Android assets |
 | **`S2-M2`: Two-Track Reconciler & Shared Vectors** | Fix Stage 1 `shared-reconcile` bugs; add Track A + Track B, `billingClass`, 6-state disambiguator, RFC 6962 Merkle verifier | `packages/shared-reconcile` + `countersign-vectors.json` passing in both Vitest (Web) and JUnit (Android) |
 | **`S2-M3`: `BillingExtractionSchema`, Delta Sync & Purge** | Separate billing extraction schema + $k$-anonymous watchlist mapper + monthly delta sync + `M4.11` sign-out purge | `BillingExtractionSchema` in `shared-schemas`, SPA HTML guard, delta sync & sign-out wipe tests green |
 | **`S2-M4`: Congressional & CMS Policy Watch** | Public `health-policy-watch.json` feed + on-device matcher + Tier 1 / Tier 2 UI separation | Policy feed validator, local matcher tests, Tier 2 exclusion verified |
